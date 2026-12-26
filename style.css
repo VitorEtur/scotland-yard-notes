@@ -115,3 +115,16 @@ dialog h2 label{font-weight:400;margin:0}
 @media(max-width:380px){#caselist div{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.part{grid-template-columns:28px minmax(0,1fr);margin-bottom:12px}.part input:last-child{grid-column:2;font-weight:700}}
+
+#story{background:#fff;color:var(--ink);border-radius:12px;padding:0 14px;margin-top:12px}
+#story[open]{padding-bottom:14px}
+#story summary{cursor:pointer;padding:14px 0;font:24px/1.1 'IM Fell English SC',Georgia,serif}
+#story :focus-visible{outline-color:var(--ink)}
+#story .main{width:100%;margin-bottom:12px}
+#storytext{font-size:17px;max-width:66ch}
+#storytext p{margin-bottom:10px}
+#storytext ol{margin:0;padding-left:24px}
+#nostory{margin-top:12px;padding:10px 12px;border:1.5px dashed #fff9;border-radius:10px;font-size:15px}
+#places em{font-style:normal;font-size:14px;color:var(--soft);margin-top:3px}
+#cluenumber{margin-bottom:10px;font-size:17px}
+#cluenumber b{font-size:26px;padding:0 4px}

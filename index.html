@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4a1218">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='%23f3d27a' stroke='%2312323a' stroke-width='4'/%3E%3Cpath d='M20 20l9 9' stroke='%2312323a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Outfit:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -51,6 +51,13 @@
     <button class="have" id="key" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="4.5"/><path d="M11.5 12H22M18 12v4M21.5 12v3"/></svg><span>Chave mestra<small></small></span></button>
   </div>
 
+  <details id="story" hidden>
+    <summary></summary>
+    <button class="main" id="listen">Ouvir o caso</button>
+    <div id="storytext"></div>
+  </details>
+  <p id="nostory" hidden></p>
+
   <div id="sheet">
     <h2><label for="notes">Anotações gerais</label></h2>
     <textarea id="notes" rows="3" placeholder="Suspeitos, vítimas, horários…"></textarea>
@@ -80,6 +87,7 @@
 
 <dialog id="place" aria-labelledby="placename">
   <h2 id="placename"></h2>
+  <p id="cluenumber" hidden></p>
   <button id="timer"></button>
   <label for="clue">O que você leu?</label>
   <textarea id="clue" rows="5" placeholder="Anote tudo, mesmo o que parecer sem importância"></textarea>
@@ -154,8 +162,9 @@
 </dialog>
 
 <script src="mqtt.min.js"></script>
-<script src="room.js?v=1"></script>
-<script src="changelog.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="room.js?v=2"></script>
+<script src="changelog.js?v=2"></script>
+<script src="cases.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

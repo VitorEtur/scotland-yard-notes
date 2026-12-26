@@ -156,7 +156,7 @@ function shareName() {
 $('myname').addEventListener('input', e => { state.myName = e.target.value; save(); notice(''); paintGo(); });
 $('myname').addEventListener('change', shareName);
 $('go').addEventListener('click', () => { if (state.me === null || !myName()) return; shareName(); notice(''); state.ready = true; save(); show(); });
-$('edit').addEventListener('click', () => { state.ready = false; save(); show(); });
+$('edit').addEventListener('click', () => { hush(); state.ready = false; save(); show(); });
 $('rename').addEventListener('click', () => { $('newname').value = myName(); $('nameask').showModal(); $('newname').select(); });
 $('newname').addEventListener('input', () => $('newname').setCustomValidity(''));
 $('cancelname').addEventListener('click', () => $('nameask').close());
@@ -204,6 +204,45 @@ function paintHeader() {
   const mates = state.room ? state.seats.filter((s, i) => s.id && i !== state.me).map(s => s.name) : [];
   $('mates').textContent = mates.length ? `Com ${mates.join(', ')}` : `Peão ${PAWNS[state.me].name.toLowerCase()}`;
 }
+/* o caso contado no app, quando já estiver em cases.js */
+const caseData = () => CASES[state.sheet.no];
+const bookOf = no => Math.ceil(no / 20);
+function fillItems() {
+  const c = caseData();
+  if (c && state.sheet.items.every(it => !it.q && !it.a && !it.parts.length)) state.sheet.items = c.items.map(q => ({ ...newItem(), q }));
+}
+function paintStory() {
+  const c = caseData(), no = state.sheet.no;
+  $('story').hidden = !c; $('nostory').hidden = !no || !!c;
+  $('nostory').textContent = `O texto do caso ${no} ainda não está no app. Leia pela cartela.`;
+  if (!c) return;
+  $('story').querySelector('summary').textContent = c.title;
+  $('storytext').innerHTML = c.story.map(t => `<p>${esc(t)}</p>`).join('') + `<p><b>Descubra:</b></p><ol type="a">${c.items.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+}
+const voice = window.speechSynthesis;
+let talking = false;
+function hush() {
+  talking = false;
+  voice?.cancel();
+  $('listen').textContent = 'Ouvir o caso';
+}
+$('listen').hidden = !voice;
+$('listen').addEventListener('click', () => {
+  if (talking) return hush();
+  const c = caseData();
+  voice.cancel();
+  talking = true; $('listen').textContent = 'Parar de ouvir';
+  // uma frase por vez: alguns celulares cortam falas longas
+  const lines = [c.title + '.', ...c.story.flatMap(t => t.match(/[^.!?]+[.!?]+/g) || [t]), 'Descubra:', ...c.items.map((t, i) => `Item ${LETTERS_ITEM[i]}: ${t}`)];
+  const pt = voice.getVoices().find(v => /^pt[-_]BR/i.test(v.lang));
+  lines.forEach((t, i) => {
+    const u = new SpeechSynthesisUtterance(t.trim());
+    u.lang = 'pt-BR'; if (pt) u.voice = pt;
+    if (i === lines.length - 1) u.onend = () => { if (talking) hush(); };
+    voice.speak(u);
+  });
+});
+window.addEventListener('pagehide', hush);
 function paintTop() {
   const s = state.sheet;
   $('case').textContent = s.no ? `Caso ${s.no}` : 'Escolher caso';
@@ -217,7 +256,7 @@ function paintPlaces() {
   $('places').innerHTML = PLACES.map(p => {
     const v = placeOf(p.id), read = v.text.trim() || v.none;
     if (read) seen++;
-    return `<button id="place-${p.id}" data-id="${p.id}" class="${read ? 'seen' : ''} ${v.none ? 'none' : ''} ${v.star ? 'star' : ''}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p.d}"/></svg>${p.name}</b>${v.text.trim() ? `<span>${esc(v.text.trim())}</span>` : ''}${v.none ? '<span>Sem pista</span>' : ''}${v.star ? '<i class="tstar">Importante</i>' : ''}${v.sealed ? '<i class="tseal">Lacrado</i>' : ''}</button>`;
+    return `<button id="place-${p.id}" data-id="${p.id}" class="${read ? 'seen' : ''} ${v.none ? 'none' : ''} ${v.star ? 'star' : ''}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p.d}"/></svg>${p.name}</b>${caseData() ? `<em>Pista ${caseData().clues[p.id]}</em>` : ''}${v.text.trim() ? `<span>${esc(v.text.trim())}</span>` : ''}${v.none ? '<span>Sem pista</span>' : ''}${v.star ? '<i class="tstar">Importante</i>' : ''}${v.sealed ? '<i class="tseal">Lacrado</i>' : ''}</button>`;
   }).join('');
   $('count').textContent = `${seen} de ${PLACES.length} locais`;
 }
@@ -243,7 +282,7 @@ function paintSolved() {
 }
 function paint() {
   $('notes').value = state.sheet.notes;
-  paintTop(); paintPlaces(); paintItems(); paintUndo();
+  paintTop(); paintStory(); paintPlaces(); paintItems(); paintUndo();
 }
 for (const [id, label] of [['badge', 'Distintivo'], ['key', 'Chave mestra']]) $(id).addEventListener('click', () => {
   const before = snap();
@@ -310,6 +349,9 @@ $('places').addEventListener('click', e => {
     : openId === 'scotland' ? 'Aqui você recupera o distintivo. Este local não pode ser lacrado.'
     : openId === 'carruagens' ? 'Depois de ler, na próxima vez vá a qualquer local sem jogar o dado.'
     : ['parque', 'museu', 'hotel'].includes(openId) ? 'Tem duas entradas: o distintivo fecha só uma.' : '';
+  const c = caseData();
+  $('cluenumber').hidden = !c;
+  if (c) $('cluenumber').innerHTML = `Procure a pista <b>${c.clues[openId]}</b> no Livro ${bookOf(state.sheet.no)}`;
   resetTimer(); paintFlags(); $('place').showModal();
 });
 $('clue').addEventListener('input', e => setPlace(e.target.value.trim() ? { text: e.target.value, none: false } : { text: e.target.value }));
@@ -357,8 +399,8 @@ function paintCases() {
   $('casebox').hidden = !picked;
   if (!picked) return;
   const old = state.past[picked], now = picked === state.sheet.no;
-  $('casename').textContent = `Caso ${picked}${now ? ' (em jogo)' : ''}`;
-  $('caseinfo').innerHTML = old ? `<p>${RESULTS[old.result]}.</p>${old.sheet ? summary(old.sheet) : ''}` : '<p>Ainda não jogado.</p>';
+  $('casename').textContent = `Caso ${picked}${CASES[picked] ? ': ' + CASES[picked].title : ''}${now ? ' (em jogo)' : ''}`;
+  $('caseinfo').innerHTML = old ? `<p>${RESULTS[old.result]}.</p>${old.sheet ? summary(old.sheet) : ''}` : `<p>Ainda não jogado${CASES[picked] ? '' : '. O texto deste caso ainda não está no app'}.</p>`;
   $('usecase').hidden = now;
   $('usecase').textContent = old ? 'Jogar de novo' : 'Jogar este caso';
   $('markcase').hidden = now || !!old?.sheet;
@@ -374,8 +416,12 @@ $('caselist').addEventListener('click', e => {
 });
 $('usecase').addEventListener('click', () => {
   const before = snap();
+  const was = caseData();
   state.sheet.no = picked;
-  $('cases').close(); remember(before, 'Número do caso', '#case'); paintTop();
+  // troca as perguntas do caso anterior se ainda não houver nenhuma resposta
+  if (was && state.sheet.items.every((it, i) => !it.a && !it.parts.length && it.q === (was.items[i] ?? ''))) state.sheet.items = newSheet().items;
+  fillItems(); hush(); $('story').open = true;
+  $('cases').close(); remember(before, 'Número do caso', '#case'); paint(); scrollTo(0, 0);
 });
 $('markcase').addEventListener('click', () => {
   if (state.past[picked]) delete state.past[picked]; else state.past[picked] = { result: 'played', sheet: null };
@@ -389,7 +435,7 @@ $('finish').addEventListener('click', () => {
   $('end').querySelectorAll('[data-r]').forEach(b => { b.hidden = !no; });
   $('end').showModal();
 });
-function clearSheet() { state.sheet = newSheet(); undos = []; save(); $('end').close(); paint(); scrollTo(0, 0); }
+function clearSheet() { hush(); state.sheet = newSheet(); undos = []; save(); $('end').close(); paint(); scrollTo(0, 0); }
 $('end').addEventListener('click', e => {
   const r = e.target.dataset?.r;
   if (!r) return;
@@ -401,6 +447,7 @@ $('keepgoing').addEventListener('click', () => $('end').close());
 
 /* ---------- esconder, regras, novidades ---------- */
 function cover(on) {
+  if (on) hush();
   state.covered = on; save();
   $('cover').hidden = !on;
   $('game').inert = $('setup').inert = on;
@@ -426,6 +473,7 @@ function show() {
   if (!playing) return paintSetup();
   theme(); paintHeader(); paint();
 }
+fillItems();
 if (state.covered) cover(true);
 if (state.room) connect();
 show();

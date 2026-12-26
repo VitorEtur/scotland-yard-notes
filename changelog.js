@@ -1,5 +1,6 @@
 'use strict';
 /* Novidades do app, da mais nova para a mais antiga. A primeira é a versão atual. */
 const CHANGELOG = [
+  ['1.1', 'Casos no app', ['Casos recontados em português simples, sem dar dicas. O caso 10 é o primeiro.', 'Botão para ouvir o caso.', 'Número da pista em cada local, sem precisar olhar o verso da cartela.', 'Perguntas do caso já preenchidas.']],
   ['1.0', 'Primeira versão', ['Caderneta com os 14 locais, anotações gerais e respostas de a) até f).', 'Montador de charadas, parte por parte.', 'Contagem de 30 segundos para ler a pista.', 'Controle do distintivo, da chave mestra e dos locais lacrados.', 'Histórico dos 60 casos.', 'Sala online, com um peão para cada pessoa.', 'Esconder a caderneta e desfazer.']],
 ];
