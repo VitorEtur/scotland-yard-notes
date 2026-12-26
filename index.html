@@ -4,20 +4,158 @@
 <meta charset="utf-8">
 <title>Scotland Yard Notes</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Bloco de anotações para jogar Scotland Yard no celular.">
-<meta name="theme-color" content="#12323a">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;700&display=swap">
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#12323a;color:#fff;font:17px/1.5 Outfit,system-ui,sans-serif}
-svg{width:170px;height:170px}
-h1{font:400 40px/1.05 Limelight,Georgia,serif;margin:20px 0 12px}
-p{margin:0;max-width:34ch}
-</style>
+<meta name="description" content="Caderneta de detetive para jogar Scotland Yard no celular.">
+<meta name="theme-color" content="#4a1218">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='%23f3d27a' stroke='%2312323a' stroke-width='4'/%3E%3Cpath d='M20 20l9 9' stroke='%2312323a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Outfit:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
-<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="42" cy="42" r="30" fill="#f3d27a" stroke="#fff" stroke-width="6"/><path d="M64 64l26 26" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M24 48q18-10 36 0l-4 4q-14-6-28 0zM29 45q0-20 13-20t13 20q-13-6-26 0z" fill="#12323a"/></svg>
-<h1>Scotland Yard Notes</h1>
-<p>O bloco de anotações está sendo preparado. Volte em breve para investigar.</p>
+
+<main id="setup" hidden>
+  <h1>Scotland Yard Notes</h1>
+  <p id="notice" role="alert" hidden></p>
+  <label for="myname">Seu nome (obrigatório)</label>
+  <input id="myname" maxlength="14" autocomplete="off" placeholder="Como te chamam?">
+
+  <section id="lobby">
+    <h2>Jogar online</h2>
+    <p>Cada um entra pelo seu celular e escolhe um peão só seu. As anotações continuam secretas.</p>
+    <button class="main wide" id="create">Criar sala</button>
+    <form id="join">
+      <label for="code">Já tem uma sala? Digite o código</label>
+      <div class="pair"><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button>Entrar</button></div>
+    </form>
+  </section>
+  <section id="room" hidden>
+    <p>Sala <b id="roomcode"></b> <span id="status" role="status"></span></p>
+    <div class="pair"><button id="invite">Convidar a turma</button><button id="leave">Sair da sala</button></div>
+  </section>
+
+  <h2 id="who"></h2>
+  <div id="cast" role="group" aria-label="Escolha seu peão"></div>
+  <button class="main wide" id="go"></button>
+  <button class="version"></button>
+</main>
+
+<main id="game" hidden>
+  <header>
+    <div id="me"></div>
+    <div><h1 id="title"></h1><p id="mates"></p></div>
+    <div class="acts"><button id="rename">Renomear</button><button id="edit">Jogadores</button></div>
+  </header>
+
+  <div class="tools"><button class="main" id="case"></button><button id="rules">Regras rápidas</button></div>
+  <div class="tools">
+    <button class="have" id="badge" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 2h5v7c0 5-4 9-8 11-4-2-8-6-8-11V4h5z"/><circle cx="12" cy="11" r="3.5"/></svg><span>Distintivo<small></small></span></button>
+    <button class="have" id="key" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="4.5"/><path d="M11.5 12H22M18 12v4M21.5 12v3"/></svg><span>Chave mestra<small></small></span></button>
+  </div>
+
+  <div id="sheet">
+    <h2><label for="notes">Anotações gerais</label></h2>
+    <textarea id="notes" rows="3" placeholder="Suspeitos, vítimas, horários…"></textarea>
+    <h2>Pistas <small id="count"></small></h2>
+    <div id="places"></div>
+    <h2>Soluções <small id="solved"></small></h2>
+    <div id="items"></div>
+    <button id="additem">Adicionar item</button>
+    <p id="ready" role="status" hidden>Tudo respondido. Volte à Casa do Sherlock Holmes para apresentar sua solução.</p>
+  </div>
+
+  <button class="wide" id="finish">Encerrar caso</button>
+  <button class="version"></button>
+
+  <div id="float">
+    <button id="undo" hidden><b>↶ Desfazer</b><span id="undowhat"></span></button>
+    <button id="hide" aria-label="Esconder a caderneta" title="Esconder a caderneta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 21 20 3"/></svg></button>
+  </div>
+</main>
+
+<div id="cover" hidden>
+  <div id="coverpawn"></div>
+  <h2>Caderneta escondida</h2>
+  <p>Suas anotações estão salvas.</p>
+  <button class="main" id="unhide">Mostrar caderneta</button>
+</div>
+
+<dialog id="place" aria-labelledby="placename">
+  <h2 id="placename"></h2>
+  <button id="timer"></button>
+  <label for="clue">O que você leu?</label>
+  <textarea id="clue" rows="5" placeholder="Anote tudo, mesmo o que parecer sem importância"></textarea>
+  <div id="flags">
+    <button data-f="none">Sem pista</button>
+    <button data-f="star">Importante</button>
+    <button data-f="sealed">Lacrado</button>
+  </div>
+  <p id="placetip"></p>
+  <button class="main" id="placeok">Pronto</button>
+</dialog>
+
+<dialog id="cases" aria-labelledby="casestitle">
+  <h2 id="casestitle">Casos</h2>
+  <div id="caselist"></div>
+  <div id="casebox" hidden>
+    <h3 id="casename"></h3>
+    <div id="caseinfo"></div>
+    <button class="main" id="usecase">Jogar este caso</button>
+    <button id="markcase"></button>
+  </div>
+  <button id="closecases">Fechar</button>
+</dialog>
+
+<dialog id="end" aria-labelledby="endtitle">
+  <h2 id="endtitle">Encerrar caso</h2>
+  <p id="endtext"></p>
+  <button data-r="win">Eu acertei</button>
+  <button data-r="lost">Eu errei a solução</button>
+  <button data-r="other">Outra pessoa acertou</button>
+  <button data-r="none">Ninguém resolveu</button>
+  <button id="discard">Apagar sem guardar</button>
+  <button class="main" id="keepgoing">Continuar investigando</button>
+</dialog>
+
+<dialog id="nameask">
+  <form id="nameform">
+    <h2><label for="newname">Qual é o seu nome?</label></h2>
+    <input id="newname" maxlength="14" autocomplete="off" required>
+    <button class="main">Salvar nome</button>
+    <button type="button" id="cancelname">Cancelar</button>
+  </form>
+</dialog>
+
+<dialog id="busy" aria-labelledby="busytitle">
+  <h2 id="busytitle"></h2>
+  <p>Libere só se essa pessoa saiu do jogo ou trocou de celular. O peão fica livre para todos.</p>
+  <button id="free">Liberar peão</button>
+  <button id="keep" class="main">Escolher outro</button>
+</dialog>
+
+<dialog id="help" aria-labelledby="helptitle">
+  <h2 id="helptitle">Regras rápidas</h2>
+  <div class="long"><ul>
+    <li><b>Pista:</b> não precisa de número exato no dado para entrar no local. São 30 segundos para ler, e para reler só voltando lá.</li>
+    <li><b>Charada:</b> o título diz para qual item ela serve e em quantas partes está dividida.</li>
+    <li><b>Distintivo:</b> lacra uma entrada ao sair, se não houver outro peão no local. Scotland Yard e Chaveiro não podem ser lacrados.</li>
+    <li><b>Duas entradas:</b> Parque, Museu e Hotel. O distintivo fecha só uma delas.</li>
+    <li><b>Chave mestra:</b> abre um local lacrado. O distintivo volta para a Scotland Yard, e a chave, para o Chaveiro.</li>
+    <li><b>Recuperar:</b> distintivo na Scotland Yard, chave no Chaveiro. Você também lê a pista de lá. Só dá para ter um de cada.</li>
+    <li><b>Estação de Carruagens:</b> leia a pista e, na próxima vez, vá a qualquer local sem jogar o dado. Ou não leia e vá direto, na mesma jogada.</li>
+    <li><b>Ponte:</b> atravessar gasta um ponto do dado.</li>
+    <li><b>Solução:</b> volte à Casa do Sherlock Holmes e responda a todos os itens. Vale dizer com outras palavras. Quem erra fica fora do jogo.</li>
+  </ul></div>
+  <button class="main" id="closehelp">Fechar</button>
+</dialog>
+
+<dialog id="news" aria-labelledby="newstitle">
+  <h2 id="newstitle">Novidades</h2>
+  <div id="newslist" class="long"></div>
+  <button class="main" id="closenews">Fechar</button>
+</dialog>
+
+<script src="mqtt.min.js"></script>
+<script src="room.js?v=1"></script>
+<script src="changelog.js?v=1"></script>
+<script src="app.js?v=1"></script>
 </body>
 </html>
