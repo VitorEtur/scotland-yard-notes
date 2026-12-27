@@ -39,7 +39,7 @@ const pawn = p => `<svg viewBox="0 0 60 96" aria-hidden="true"><path d="M30 42c1
 const newItem = () => ({ q: '', a: '', parts: [] });
 const newSheet = () => ({ no: null, notes: '', places: {}, items: [newItem(), newItem(), newItem()], badge: true, key: true });
 
-let state = { me: null, ready: false, room: null, seats: null, device: '', myName: '', covered: false, sheet: newSheet(), past: {} };
+let state = { me: null, ready: false, room: null, seats: null, device: '', myName: '', covered: false, voice: 'ela', sheet: newSheet(), past: {} };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 if (!state.device) { state.device = randomText(20); save(); }
@@ -215,33 +215,68 @@ function paintStory() {
   const c = caseData(), no = state.sheet.no;
   $('story').hidden = !c; $('nostory').hidden = !no || !!c;
   $('nostory').textContent = `O texto do caso ${no} ainda não está no app. Leia pela cartela.`;
-  if (!c) return;
+  if (!c) return hush();
+  paintVoice(); paintCard();
   $('story').querySelector('summary').textContent = c.title;
   $('storytext').innerHTML = c.story.map(t => `<p>${esc(t)}</p>`).join('') + `<p><b>Descubra:</b></p><ol type="a">${c.items.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
 }
-const voice = window.speechSynthesis;
-let talking = false;
-function hush() {
-  talking = false;
-  voice?.cancel();
-  $('listen').textContent = 'Ouvir o caso';
+const hush = () => $('audio').pause();
+function paintVoice() {
+  const src = `audio/${state.sheet.no}-${state.voice}.mp3`;
+  for (const b of $('voices').children) b.setAttribute('aria-pressed', b.dataset.v === state.voice);
+  if ($('audio').getAttribute('src') !== src) { $('audioerr').hidden = true; $('audio').src = src; }
 }
-$('listen').hidden = !voice;
-$('listen').addEventListener('click', () => {
-  if (talking) return hush();
-  const c = caseData();
-  voice.cancel();
-  talking = true; $('listen').textContent = 'Parar de ouvir';
-  // uma frase por vez: alguns celulares cortam falas longas
-  const lines = [c.title + '.', ...c.story.flatMap(t => t.match(/[^.!?]+[.!?]+/g) || [t]), 'Descubra:', ...c.items.map((t, i) => `Item ${LETTERS_ITEM[i]}: ${t}`)];
-  const pt = voice.getVoices().find(v => /^pt[-_]BR/i.test(v.lang));
-  lines.forEach((t, i) => {
-    const u = new SpeechSynthesisUtterance(t.trim());
-    u.lang = 'pt-BR'; if (pt) u.voice = pt;
-    if (i === lines.length - 1) u.onend = () => { if (talking) hush(); };
-    voice.speak(u);
-  });
+$('voices').addEventListener('click', e => {
+  const v = e.target.dataset.v;
+  if (!v || v === state.voice) return;
+  const playing = !$('audio').paused;
+  state.voice = v; save(); paintVoice();
+  if (playing) $('audio').play().catch(() => {});
 });
+$('audio').addEventListener('error', () => { $('audioerr').hidden = false; });
+$('audio').addEventListener('playing', () => { $('audioerr').hidden = true; });
+
+/* foto da cartela: fica só neste aparelho */
+let view = 'simple', cardUrl = '';
+const cards = (mode, run) => new Promise((ok, fail) => {
+  const open = indexedDB.open('scotland-notes', 1);
+  open.onupgradeneeded = () => open.result.createObjectStore('cards');
+  open.onerror = () => fail(open.error);
+  open.onsuccess = () => {
+    const tx = open.result.transaction('cards', mode), req = run(tx.objectStore('cards'));
+    tx.oncomplete = () => { open.result.close(); ok(req.result); };
+    tx.onerror = tx.onabort = () => { open.result.close(); fail(tx.error); };
+  };
+});
+async function paintCard() {
+  const no = state.sheet.no, simple = view === 'simple';
+  for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === view);
+  $('simple').hidden = !simple; $('card').hidden = simple;
+  if (simple) return;
+  let blob;
+  try { blob = await cards('readonly', s => s.get(no)); } catch {}
+  if (no !== state.sheet.no) return;
+  URL.revokeObjectURL(cardUrl); cardUrl = '';
+  $('cardimg').hidden = $('carddel').hidden = !blob;
+  if (blob) $('cardimg').src = cardUrl = URL.createObjectURL(blob);
+  $('cardtip').textContent = blob ? 'Esta foto está só neste celular.' : 'Fotografe a frente da cartela para ler o texto original aqui. A foto fica só neste celular.';
+}
+$('views').addEventListener('click', e => { if (e.target.dataset.v) { view = e.target.dataset.v; if (view === 'card') hush(); paintCard(); } });
+$('cardfile').addEventListener('change', async e => {
+  const file = e.target.files[0], no = state.sheet.no;
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const img = await createImageBitmap(file), k = Math.min(1, 1800 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82));
+    await cards('readwrite', s => s.put(blob, no));
+    await paintCard();
+  } catch { $('cardtip').textContent = 'Não consegui guardar essa foto. Tente outra.'; }
+});
+$('carddel').addEventListener('click', async () => { await cards('readwrite', s => s.delete(state.sheet.no)).catch(() => {}); paintCard(); });
 window.addEventListener('pagehide', hush);
 function paintTop() {
   const s = state.sheet;

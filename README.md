@@ -7,6 +7,10 @@ Caderneta para jogar Scotland Yard (Grow) pelo celular, sem lápis nem papel.
 - Tudo fica no `localStorage` do aparelho. Na sala online só circulam o nome e o peão.
 - `cases.js` traz os casos recontados com palavras simples. Os textos originais, as pistas e as soluções não estão aqui: é preciso ter o jogo.
 
+## Novo caso
+
+Inclua o caso em `cases.js` e grave a narração com `tools/narrar.py`.
+
 HTML, CSS e JavaScript puros, sem build. A sala (`room.js`) usa os servidores MQTT públicos da EMQX e da HiveMQ, com mensagens cifradas pelo código da sala.
 `mqtt.min.js` é o [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.18.1 (licença MIT).
 

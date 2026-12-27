@@ -128,3 +128,15 @@ dialog h2 label{font-weight:400;margin:0}
 #places em{font-style:normal;font-size:14px;color:var(--soft);margin-top:3px}
 #cluenumber{margin-bottom:10px;font-size:17px}
 #cluenumber b{font-size:26px;padding:0 4px}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tabs button{padding:6px;border-color:var(--line)}
+.tabs [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+#audio{display:block;width:100%;margin-bottom:12px}
+#audioerr{color:#b3182f;font-weight:700;margin-bottom:10px}
+#cardimg{display:block;width:100%;border-radius:8px;margin-bottom:8px}
+#cardtip{font-size:15px;margin-bottom:10px}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:var(--c);color:var(--on);border:1.5px solid var(--ink);font-weight:700;cursor:pointer;position:relative}
+.filebtn input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+#carddel{width:100%;margin-top:8px;border-color:var(--line)}
