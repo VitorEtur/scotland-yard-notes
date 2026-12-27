@@ -39,7 +39,7 @@ const pawn = p => `<svg viewBox="0 0 60 96" aria-hidden="true"><path d="M30 42c1
 const newItem = () => ({ q: '', a: '', parts: [] });
 const newSheet = () => ({ no: null, notes: '', places: {}, items: [newItem(), newItem(), newItem()], badge: true, key: true });
 
-let state = { me: null, ready: false, room: null, seats: null, device: '', myName: '', covered: false, voice: 'ela', sheet: newSheet(), past: {} };
+let state = { me: null, ready: false, room: null, seats: null, device: '', myName: '', covered: false, voice: 'ela', pass: '', sheet: newSheet(), past: {} };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 if (!state.device) { state.device = randomText(20); save(); }
@@ -130,10 +130,11 @@ function exitRoom() {
 const pageUrl = () => location.href.split('#')[0];
 const codeFrom = text => (/^[A-Z2-9]{8}$/.exec(text.trim().toUpperCase()) || [])[0];
 function followLink() {
-  const code = codeFrom(new URLSearchParams(location.hash.slice(1)).get('sala') || '');
-  if (!code) return;
+  const link = new URLSearchParams(location.hash.slice(1)), code = codeFrom(link.get('sala') || ''), pass = tidy(link.get('chave') || '');
+  if (pass) { state.pass = pass; save(); if (state.sheet.no) paintCard(); }
+  if (!code && !pass) return;
   history.replaceState(null, '', pageUrl());
-  if (code !== state.room) enterRoom(code);
+  if (code && code !== state.room) enterRoom(code);
 }
 $('create').addEventListener('click', () => enterRoom(randomText(8)));
 $('join').addEventListener('submit', e => {
@@ -144,7 +145,7 @@ $('join').addEventListener('submit', e => {
 });
 $('leave').addEventListener('click', () => { exitRoom(); notice(''); show(); });
 $('invite').addEventListener('click', async () => {
-  const url = `${pageUrl()}#sala=${state.room}`;
+  const url = `${pageUrl()}#sala=${state.room}${state.pass ? '&chave=' + state.pass : ''}`;
   try {
     if (navigator.share) await navigator.share({ title: 'Scotland Yard Notes', text: `Entre na sala ${state.room}`, url });
     else { await navigator.clipboard.writeText(url); notice('Link copiado. Mande para a turma.'); }
@@ -236,6 +237,22 @@ $('voices').addEventListener('click', e => {
 $('audio').addEventListener('error', () => { $('audioerr').hidden = false; });
 $('audio').addEventListener('playing', () => { $('audioerr').hidden = true; });
 
+/* texto original: vem trancado em originals.js e só abre com a chave da turma */
+const tidy = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
+async function openOriginal(no, pass) {
+  try {
+    const all = Uint8Array.from(atob(ORIGINALS[no]), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('original:' + pass)), 'AES-GCM', false, ['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12)));
+  } catch { return null; }
+}
+$('unlock').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pass = tidy($('pass').value);
+  if (!await openOriginal(state.sheet.no, pass)) { $('unlocktip').textContent = 'Essa chave não abriu. Confira as letras e os números.'; return; }
+  state.pass = pass; save(); paintCard();
+});
+
 /* foto da cartela: fica só neste aparelho */
 let view = 'simple', cardUrl = '';
 const cards = (mode, run) => new Promise((ok, fail) => {
@@ -253,9 +270,14 @@ async function paintCard() {
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === view);
   $('simple').hidden = !simple; $('card').hidden = simple;
   if (simple) return;
+  const text = ORIGINALS[no] && state.pass ? await openOriginal(no, state.pass) : null;
   let blob;
   try { blob = await cards('readonly', s => s.get(no)); } catch {}
   if (no !== state.sheet.no) return;
+  $('original').hidden = !text;
+  $('original').innerHTML = text ? text.split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join('') : '';
+  $('unlock').hidden = !ORIGINALS[no] || !!text;
+  $('cardadd').hidden = $('cardtip').hidden = !!text;
   URL.revokeObjectURL(cardUrl); cardUrl = '';
   $('cardimg').hidden = $('carddel').hidden = !blob;
   if (blob) $('cardimg').src = cardUrl = URL.createObjectURL(blob);

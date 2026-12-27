@@ -140,3 +140,9 @@ dialog h2 label{font-weight:400;margin:0}
 .filebtn input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
 .filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 #carddel{width:100%;margin-top:8px;border-color:var(--line)}
+#original{font-size:17px;max-width:66ch}
+#original p{margin-bottom:10px;white-space:pre-line}
+#unlock{margin-bottom:16px}
+#unlock label{font-weight:700}
+#unlock p{font-size:15px;margin-bottom:8px}
+#unlock button{border-color:var(--ink)}
