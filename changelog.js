@@ -1,6 +1,7 @@
 'use strict';
 /* Novidades do app, da mais nova para a mais antiga. A primeira é a versão atual. */
 const CHANGELOG = [
+  ['1.3.1', 'Narração brasileira', ['Casos narrados em português do Brasil.']],
   ['1.3', 'Texto original', ['Texto exato da cartela na aba Cartela original, aberto com a chave da turma.', 'O convite da sala já leva a chave.']],
   ['1.2', 'Voz natural', ['Casos narrados com voz natural. Escolha entre narradora e narrador.', 'Aba para guardar a foto da cartela original, só no seu celular.']],
   ['1.1', 'Casos no app', ['Casos recontados em português simples, sem dar dicas. O caso 10 é o primeiro.', 'Botão para ouvir o caso.', 'Número da pista em cada local, sem precisar olhar o verso da cartela.', 'Perguntas do caso já preenchidas.']],

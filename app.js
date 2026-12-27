@@ -223,7 +223,7 @@ function paintStory() {
 }
 const hush = () => $('audio').pause();
 function paintVoice() {
-  const src = `audio/${state.sheet.no}-${state.voice}.mp3`;
+  const src = `audio/${state.sheet.no}-${state.voice}.mp3?v=2`;
   for (const b of $('voices').children) b.setAttribute('aria-pressed', b.dataset.v === state.voice);
   if ($('audio').getAttribute('src') !== src) { $('audioerr').hidden = true; $('audio').src = src; }
 }
