@@ -3,7 +3,7 @@
 Caderneta para jogar Scotland Yard (Grow) pelo celular, sem lápis nem papel.
 
 - 14 locais, anotações gerais e respostas de a) até f), como na caderneta do jogo.
-- Montador de charadas, contagem de 30 segundos e histórico dos 60 casos.
+- Montador de charadas, contagem de 60 segundos e histórico dos 60 casos.
 - Tudo fica no `localStorage` do aparelho. Na sala online só circulam o nome e o peão.
 - `cases.js` traz os casos recontados com palavras simples. Os textos originais ficam trancados em `originals.js` e só abrem com a chave da turma. As pistas e as soluções não estão aqui: é preciso ter o jogo.
 

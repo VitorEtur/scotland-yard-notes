@@ -178,9 +178,22 @@ function remember(before, label, target) {
   undos.push({ before, label, target });
   save(); paintUndo();
 }
+let undoSeen = 0, undoTimer;
+// aparece por 5 segundos a cada mudança; some antes se não houver mais o que desfazer
+function popUndo(count) {
+  if (count === undoSeen) return;
+  undoSeen = count;
+  clearTimeout(undoTimer);
+  $('undo').hidden = !count;
+  const away = () => {
+    if ($('undo').matches(':focus-visible')) undoTimer = setTimeout(away, 1000);
+    else $('undo').hidden = true;
+  };
+  if (count) undoTimer = setTimeout(away, 5000);
+}
 function paintUndo() {
   const last = undos[undos.length - 1];
-  $('undo').hidden = !last;
+  popUndo(undos.length);
   if (last) $('undowhat').textContent = last.label;
 }
 let flashTimer;
@@ -313,7 +326,7 @@ function paintPlaces() {
   $('places').innerHTML = PLACES.map(p => {
     const v = placeOf(p.id), read = v.text.trim() || v.none;
     if (read) seen++;
-    return `<button id="place-${p.id}" data-id="${p.id}" class="${read ? 'seen' : ''} ${v.none ? 'none' : ''} ${v.star ? 'star' : ''}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p.d}"/></svg>${p.name}</b>${caseData() ? `<em>Pista ${caseData().clues[p.id]}</em>` : ''}${v.text.trim() ? `<span>${esc(v.text.trim())}</span>` : ''}${v.none ? '<span>Sem pista</span>' : ''}${v.star ? '<i class="tstar">Importante</i>' : ''}${v.sealed ? '<i class="tseal">Lacrado</i>' : ''}</button>`;
+    return `<button id="place-${p.id}" data-id="${p.id}" class="${read ? 'seen' : ''} ${v.none ? 'none' : ''} ${v.star ? 'star' : ''}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p.d}"/></svg>${p.name}</b>${v.text.trim() ? `<span>${esc(v.text.trim())}</span>` : ''}${v.none ? '<span>Sem pista</span>' : ''}${v.star ? '<i class="tstar">Importante</i>' : ''}${v.sealed ? '<i class="tseal">Lacrado</i>' : ''}</button>`;
   }).join('');
   $('count').textContent = `${seen} de ${PLACES.length} locais`;
 }
@@ -392,7 +405,7 @@ function setPlace(change) { state.sheet.places[openId] = { ...placeOf(openId), .
 function resetTimer() {
   clearInterval(clock); clock = null;
   $('timer').className = ''; $('timer').style.setProperty('--left', '0%');
-  $('timer').textContent = 'Contar 30 segundos';
+  $('timer').textContent = 'Contar 60 segundos';
 }
 $('places').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -420,10 +433,10 @@ $('flags').addEventListener('click', e => {
 $('timer').addEventListener('click', () => {
   if (clock) return resetTimer();
   resetTimer();
-  endAt = Date.now() + 30000;
+  endAt = Date.now() + 60000;
   const tick = () => {
     const left = Math.max(0, endAt - Date.now());
-    $('timer').style.setProperty('--left', left / 300 + '%');
+    $('timer').style.setProperty('--left', left / 600 + '%');
     $('timer').textContent = `${Math.ceil(left / 1000)} s (toque para parar)`;
     if (left) return;
     clearInterval(clock); clock = null;

@@ -125,7 +125,6 @@ dialog h2 label{font-weight:400;margin:0}
 #storytext p{margin-bottom:10px}
 #storytext ol{margin:0;padding-left:24px}
 #nostory{margin-top:12px;padding:10px 12px;border:1.5px dashed #fff9;border-radius:10px;font-size:15px}
-#places em{font-style:normal;font-size:14px;color:var(--soft);margin-top:3px}
 #cluenumber{margin-bottom:10px;font-size:17px}
 #cluenumber b{font-size:26px;padding:0 4px}
 
@@ -146,3 +145,5 @@ dialog h2 label{font-weight:400;margin:0}
 #unlock label{font-weight:700}
 #unlock p{font-size:15px;margin-bottom:8px}
 #unlock button{border-color:var(--ink)}
+#float #undo{opacity:.8}
+#float #undo:focus-visible{opacity:1}
